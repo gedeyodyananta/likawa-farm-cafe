@@ -17,7 +17,7 @@ const paths = [
 const widths = [
   [320, 568],
   [360, 800],
-  [390, 844],
+  [393, 852],
   [430, 932],
   [768, 1024],
   [1024, 768],
@@ -55,6 +55,21 @@ for (const engine of [chromium, firefox, webkit]) {
       // Ensure private preview copy is not rendered in visible UI
       const bodyText = await p.locator("body").innerText();
       assert.doesNotMatch(bodyText, /pratinjau privat|private preview/i);
+      assert.doesNotMatch(bodyText, /@likawafarmcafe/i);
+      assert.equal(await p.locator(".directory img").count(), 0);
+      const ig = 'a[href="https://www.instagram.com/likawafarmcafe/"]';
+      const maps = 'a[href="https://maps.app.goo.gl/eftVtLtoJae2pZmA6"]';
+      assert.equal(await p.locator("footer " + maps).count(), 1);
+      assert.equal(await p.locator("footer " + ig).count(), 1);
+      for (const link of await p.locator(ig).all()) {
+        assert.equal(await link.locator("svg").count(), 1);
+        assert.match(await link.textContent(), /Instagram/i);
+      }
+      if (path === "/kunjungi/" || path === "/en/visit/") {
+        assert.equal(await p.locator("details").count(), 2);
+        assert.equal(await p.locator(".visit " + maps).count(), 1);
+        assert.equal(await p.locator("details + .questions " + ig).count(), 1);
+      }
       const links = await p
         .locator("a")
         .evaluateAll((as) =>
@@ -77,7 +92,7 @@ for (const engine of [chromium, firefox, webkit]) {
           )
         )
           errors.push([path, width, "overflow"]);
-        if (engine === chromium && [390, 1440].includes(width)) {
+        if (engine === chromium && [393, 1440].includes(width)) {
           await p.evaluate(() =>
             Promise.all(
               [...document.images]
@@ -106,7 +121,7 @@ for (const engine of [chromium, firefox, webkit]) {
         }
       }
     }
-    await p.setViewportSize({ width: 390, height: 844 });
+    await p.setViewportSize({ width: 393, height: 852 });
     await p.goto("/");
     assert.equal(await p.locator("[data-step]").count(), 0);
     assert.equal(await p.locator(".quick").count(), 0);
@@ -128,7 +143,7 @@ for (const engine of [chromium, firefox, webkit]) {
     assert(Math.abs(box1.width / box1.height - 0.8) < 0.03);
     assert(Math.abs(box1.width - box2.width) < 1);
     assert(Math.abs(box1.height - box2.height) < 1);
-    assert.match(await p.innerText("dialog span"), /Buah/);
+    assert.match(await p.innerText("dialog span"), /Nasi Goreng Likawa/);
     await p.keyboard.press("Escape");
     assert(await p.locator('[data-photo="1"]:focus').count());
     await p.click('[data-photo="3"]');
@@ -146,7 +161,7 @@ for (const engine of [chromium, firefox, webkit]) {
       await dish.click();
       await p.locator("#tasting[open] img").evaluate((img) => img.decode());
       assert.equal(
-        await p.innerText("#tasting p"),
+        await p.innerText("#dish-title"),
         await dish.getAttribute("data-name"),
       );
       await p.click("#tasting .dismiss");
@@ -167,7 +182,7 @@ for (const engine of [chromium, firefox, webkit]) {
       const heading = await p.locator("#" + id + " h2").boundingBox();
       const bar = await p.locator(".tabs").boundingBox();
       assert(heading.y >= bar.y + bar.height - 1);
-      assert(heading.y + heading.height < 844);
+      assert(heading.y + heading.height < 852);
     }
     await p.goto("/en/visit/");
     await p.locator("summary").first().click();

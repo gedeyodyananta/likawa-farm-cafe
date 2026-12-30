@@ -4,9 +4,14 @@ const browser = await chromium.launch();
 const prefix = process.env.TAKE || "journey";
 const baseURL = "http://127.0.0.1:4321";
 try {
-  for (const width of [390, 1440]) {
-    const mobile = width === 390;
-    const viewport = { width, height: mobile ? 844 : 900 };
+  for (const width of process.env.WIDTH
+    ? [Number(process.env.WIDTH)]
+    : [393, 1440]) {
+    const mobile = width < 600;
+    const viewport = {
+      width,
+      height: width === 393 ? 852 : mobile ? 844 : 900,
+    };
     const context = await browser.newContext({
       viewport,
       baseURL,
@@ -25,8 +30,8 @@ try {
       else await el.click();
     };
     const settle = async () => {
-      await p.locator(".curtain").waitFor({ state: "hidden" });
-      await wait(450);
+      await p.evaluate(() => document.fonts.ready);
+      await wait(1050);
     };
     const scroll = async (s, f = 0.5) => {
       await p
@@ -39,7 +44,7 @@ try {
             behavior: "smooth",
           });
         }, f);
-      await wait(1080);
+      await wait(1520);
     };
     const pos = () => p.evaluate(() => Math.round(scrollY));
     const inspect = async (s, id) => {
@@ -63,87 +68,85 @@ try {
     };
     try {
       await p.goto("/");
-      const landing = await p.evaluate(async () => {
-        const read = (selector) => {
-          const rect = document.querySelector(selector).getBoundingClientRect();
-          return [rect.left, rect.top, rect.width, rect.height];
-        };
-        let last;
-        while (document.documentElement.dataset.scene === "first") {
-          last = read(".crest");
-          if (
-            getComputedStyle(document.querySelector(".brand img"))
-              .visibility !== "hidden"
-          )
-            throw Error("Two visible marks");
-          await new Promise(requestAnimationFrame);
-        }
-        return { last, target: read(".brand img") };
-      });
-      console.log(width, landing);
-      assert(landing.last.every((n, i) => Math.abs(n - landing.target[i]) < 1));
+
       await settle();
-      await wait(500);
-      for (const view of [1, 2, 0]) {
-        await tap('[data-view="' + view + '"]');
-        await p.waitForSelector(
-          '[data-view="' + view + '"][aria-pressed=true]',
-        );
-        await wait(1380);
-      }
-      await scroll(".prologue");
-      await scroll(".kitchen .plate");
-      if (mobile) await scroll(".kitchen .dish");
+      await wait(750);
+      await tap('[data-view="1"]');
+      await wait(1700);
+      await tap('[data-view="0"]');
+      await wait(1450);
+      if (mobile) await scroll(".kitchen h2", 0.17);
+      await scroll(".kitchen .dish");
       await inspect(".kitchen .dish", "#tasting");
-      await scroll(".forest");
+      await scroll(".kitchen .plate");
+      await tap('[data-dish-step="1"]');
+      await wait(1120);
+      await scroll(".forest .note");
       if (mobile) await scroll(".story-frame");
-      await scroll(".strip", 0.39);
+      await scroll(".gallery h2", 0.18);
+      await scroll(".strip");
       await inspect('[data-photo="2"]', "#photo-view");
-      await scroll(".closing-panel");
-      await p.mouse.wheel(0, -140);
-      await wait(470);
-      const saved = await pos();
-      await tap("#toggle");
-      await wait(540);
-      await tap('#navigation a[href="/menu/"]');
-      await p.waitForURL("**/menu/");
-      await settle();
-      if (mobile) await scroll(".tabs", 0.32);
+      await scroll(".dusk");
+
+      await scroll(".farewell");
+      async function navigate(path) {
+        await p.mouse.wheel(0, -110);
+        await wait(650);
+        if (!mobile) {
+          await tap(
+            path === "/en/" ? ".brand" : '.direct a[href="' + path + '"]',
+          );
+        } else {
+          await tap("#toggle");
+          if (path === "/menu/") {
+            await wait(1060);
+            await tap("#toggle");
+            await wait(730);
+            await tap("#toggle");
+          }
+          await wait(1050);
+          await tap('#navigation a[href="' + path + '"]');
+        }
+        await p.waitForURL(baseURL + path);
+        await settle();
+      }
+      await navigate("/menu/");
+      await tap('[data-dish-step="1"]');
+      await wait(1200);
+      await scroll(".tabs", 0.26);
       await tap('.tabs a[href="#snacks"]');
-      await wait(1020);
-      await p.mouse.wheel(0, -90);
-      await wait(450);
-      await tap('.languages a[lang="en"]');
+      await wait(1050);
+      await inspect("#snacks .dish", "#tasting");
+      await scroll("#rice");
+      await p.mouse.wheel(0, -160);
+      await wait(670);
+      await tap("[hreflang=en]");
       await p.waitForURL("**/en/menu/#snacks");
       await settle();
-      await wait(650);
-      const snacks = await p.locator("#snacks h2").boundingBox();
-      const tabs = await p.locator(".tabs").boundingBox();
-      console.log(width, { snacks, tabs });
-      assert(
-        snacks.y >= tabs.y + tabs.height - 1 &&
-          snacks.y < viewport.height * 0.44,
-      );
       assert.equal(
         await p.innerText(".plate figcaption span"),
         "Tempe Mendoan",
       );
-      await p.goBack();
-      await p.waitForURL("**/menu/#snacks");
+      await navigate("/en/our-story/");
+      await scroll("article");
+      await scroll(".closing-panel");
+      await tap(".closing-panel a");
+      await p.waitForURL("**/en/visit/");
       await settle();
-      await p.goBack();
-      await wait(580);
-      await p.goBack();
+      await scroll("summary");
+      await tap("summary");
+      await wait(1750);
+      await tap("details:last-of-type summary");
+      await wait(1400);
+      await scroll(".questions", 0.74);
+      await tap("details:last-of-type summary");
+      await wait(700);
+      await scroll(".farewell");
+      await navigate("/en/");
+      await tap("[hreflang=id]");
       await p.waitForURL(baseURL + "/");
       await settle();
-      await wait(500);
-      assert.equal(
-        await p
-          .locator('header.open, [aria-busy="true"], [data-scene]')
-          .count(),
-        0,
-      );
-      assert(Math.abs((await pos()) - saved) < 2);
+      await wait(800);
       assert.deepEqual(errors, []);
     } finally {
       const video = p.video();

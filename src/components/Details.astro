@@ -1,7 +1,9 @@
 ---
+import { Image } from "astro:assets";
+import coffee from "../assets/coffee.png";
 import Icon from "./Icon.astro";
 import Dish from "./Dish.astro";
-import { business as b, categories } from "../data/site";
+import { business as b, categories, provisionalIDR } from "../data/site";
 interface Props {
   page: number;
   l: number;
@@ -24,13 +26,19 @@ const t = (id: string, en: string) => (l ? en : id);
           <ul>
             {c.items.map((item) => (
               <li>
-                <Dish name={item} {l} />
+                <Dish name={item} {l} price={provisionalIDR[item]} />
               </li>
             ))}
           </ul>
         </section>
       ))}
     </div>
+    <p class="menu-note">
+      <a href={b.instagram}>
+        <Icon name="ig" />
+        {t("Tanyakan ketersediaan menu", "Ask about menu availability")}
+      </a>
+    </p>
   </div>
 )}
 {page === 2 && (
@@ -41,6 +49,17 @@ const t = (id: string, en: string) => (l ? en : id);
         "In Sandan, a hamlet in Bangli village, Baturiti, young members of Likawa Farm work with the Taru Lestari farming group to grow coffee.",
       )}
     </p>
+    <Image
+      class="brew"
+      src={coffee}
+      width={840}
+      format="webp"
+      alt={t(
+        "Secangkir kopi menghadap bukit",
+        "A cup of coffee overlooking the hills",
+      )}
+      loading="lazy"
+    />
     <h2>{t("Belajar menyeduh", "Learning to brew")}</h2>
     <p>
       {t(
@@ -53,7 +72,7 @@ const t = (id: string, en: string) => (l ? en : id);
         class="line"
         href="https://laksara.id/2026/11/17/aqua-sumbung-gede-buka-peluang-usaha-bagi-anak-muda-sandan-kopi-lokal-dibidik-naik-kelas/"
       >
-        {t("Baca liputan Laksara", "Read the report in Laksara")} ↗
+        {t("Baca liputan Laksara", "Read the report in Laksara")}
       </a>
     </p>
   </article>
@@ -76,39 +95,49 @@ const t = (id: string, en: string) => (l ? en : id);
     </p>
     <h2>{t("Petunjuk arah", "Directions")}</h2>
     <p>
-      {t(
-        "Untuk rute ke kafe, buka tautan Google Maps di bio Instagram Likawa.",
-        "Open the Google Maps link in Likawa’s Instagram bio for the route to the café.",
-      )}
+      {b.street}
+      <br />
+      Bangli, Baturiti, Tabanan, Bali
     </p>
-    <a class="button" href={b.instagram}>
-      <Icon name="ig" /> @likawafarmcafe ↗
+    <a class="button" href={b.maps}>
+      <Icon name="pin" />
+      {t("Buka Google Maps", "Open Google Maps")}
     </a>
     <h2>{t("Sebelum berangkat", "Before you go")}</h2>
     <details>
       <summary>
         {t(
-          "Bagaimana cara menanyakan reservasi?",
-          "How can I ask about reservations?",
+          "Apakah tempatnya tetap nyaman ketika hujan?",
+          "Is it comfortable when it rains?",
         )}
       </summary>
       <p>
         {t(
-          "Kirim pesan ke @likawafarmcafe. Sebutkan hari, jam kedatangan, dan jumlah orang supaya tim Likawa bisa mengecek.",
-          "Message @likawafarmcafe with the date, time and size of your group so the team can check.",
+          "Kami belum bisa memastikan ketersediaan tempat duduk yang terlindung dari hujan. Sebelum berangkat, tanyakan kondisi teras dan pilihan tempat berteduh lewat Instagram.",
+          "We can’t confirm whether covered seating will be available. Before setting out, ask on Instagram about the terrace and where you can sit if it rains.",
         )}
       </p>
     </details>
     <details>
       <summary>
-        {t("Bagaimana akses dan parkir?", "What about access and parking?")}
+        {t(
+          "Apakah cocok untuk keluarga atau rombongan?",
+          "Is it suitable for families or groups?",
+        )}
       </summary>
       <p>
         {t(
-          "Kami belum punya rincian parkir dan akses kursi roda. Tanyakan ke Likawa lewat Instagram sebelum berangkat.",
-          "We don’t have details about parking or wheelchair access yet. Ask Likawa on Instagram before you travel.",
+          "Kapasitas meja dan fasilitas untuk anak belum terkonfirmasi. Kirim jumlah tamu, waktu kedatangan, dan kebutuhan keluarga lewat Instagram untuk memastikan kalian bisa duduk bersama.",
+          "Table capacity and facilities for children haven’t been confirmed. Send your group size, arrival time and any family needs on Instagram to check if you can sit together.",
         )}
       </p>
     </details>
+    <div class="questions">
+      <p>{t("Ada pertanyaan lain?", "More questions?")}</p>
+      <a class="line" href={b.instagram}>
+        <Icon name="ig" />
+        {t("Tanya Likawa di Instagram", "Ask Likawa on Instagram")}
+      </a>
+    </div>
   </section>
 )}

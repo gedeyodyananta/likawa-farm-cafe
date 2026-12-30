@@ -16,7 +16,9 @@ const t = (id: string, en: string) => (l ? en : id);
   <div class="menubook">
     <nav class="tabs" aria-label={t("Kategori", "Categories")}>
       {categories.map((c) => (
-        <a href={"#" + c.id}>{c.title[l]}</a>
+        <a href={"#" + c.id}>
+          <span>{c.title[l]}</span>
+        </a>
       ))}
     </nav>
     <div class="list">

@@ -2,7 +2,7 @@
 
 ## Detail hidangan
 
-Menu dan pilihan beranda memakai dialog native yang sama. Pada ponsel detail naik dari bawah, pada desktop foto dan teks tampil berdampingan. Deskripsi ID/EN dan harga masih sementara sebagaimana dicatat di docs/CONTENT.md. CTA mengarah ke profil Instagram yang sama dengan halaman Menu.
+Menu dan pilihan beranda memakai dialog native yang sama. Pada ponsel detail naik dari bawah, pada desktop foto dan teks tampil berdampingan. Deskripsi ID/EN dan harga masih sementara sebagaimana dicatat di docs/CONTENT.md. Setiap dialog hidangan menampilkan ikon Instagram dan label `likawafarmcafe` tanpa garis pemisah; CTA di bawah daftar Menu tetap `Tanyakan ketersediaan menu` / `Ask about menu availability`. Tab kategori memakai skala halus pada label dalam tanpa latar persegi panjang atau bayangan.
 
 Pergeseran `padding-left: 9px` dan transisi `padding` pada `.dish:is(:hover, .chosen)` dihapus karena sempat menyempitkan nama hidangan dan membungkusnya ke dua baris setelah diketuk (`Salted Caramel Latte` di 360 px EN, `Pisang Goreng Gula Aren` di 390 dan 393 px EN). Tombol tutup `#tasting .dismiss` diperhalus menjadi lingkaran gading transparan 44 × 44 px dengan garis tepi tipis, ikon silang 18 × 18 px terpusat, dan gaya fokus bawaan tetap utuh.
 

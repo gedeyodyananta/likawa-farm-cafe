@@ -1,0 +1,288 @@
+---
+import { Image, getImage } from "astro:assets";
+import hills from "../assets/hills.png";
+import mobile from "../assets/mobile.png";
+import terrace from "../assets/terrace.png";
+
+import Icon from "./Icon.astro";
+import Dish from "./Dish.astro";
+import DishFrame from "./DishFrame.astro";
+
+import twig from "../../public/coffee-sprig.svg?raw";
+import { business as b, photos, url } from "../data/site";
+
+interface Props {
+  l: number;
+}
+const { l } = Astro.props;
+const path = (n: number) => url(n, l);
+const t = (id: string, en: string) => (l ? en : id);
+const portrait = await getImage({
+  src: mobile,
+  width: 900,
+  format: "webp",
+  quality: 85,
+});
+const covers = [
+  { ...photos[0], label: t("Di meja", "At the table") },
+  {
+    src: terrace,
+    label: t("Teras", "Terrace"),
+    caption: [
+      "Bangku kayu menghadap pegunungan",
+      "A bench overlooking the mountains",
+    ],
+  },
+  {
+    src: hills,
+    label: t("Senja", "Sunset"),
+    caption: ["Senja di balik pegunungan", "Sunset behind the mountains"],
+  },
+];
+const album = [{ ...photos[0], src: mobile }, covers[1], photos[2], photos[3]];
+const next = t("Foto berikutnya", "Next photo");
+const prev = t("Foto sebelumnya", "Previous photo");
+const pairings = ["Pisang Goreng Gula Aren", "Tempe Mendoan", "Matcha Latte"];
+---
+
+<div class="journey">
+  <section class="hero" aria-label={b.name}>
+    <div class="scenery" aria-live="off">
+      {covers.map(({ src, caption }, i) => (
+        <picture
+          class:list={["slide", { active: i === 0 }]}
+          aria-hidden={i !== 0}
+        >
+          {i === 0 && (
+            <source media="(max-aspect-ratio: 1/1)" srcset={portrait.src} />
+          )}
+          <Image
+            src={src}
+            widths={[720, 1080, 1440, 1800].filter((w) => w <= src.width)}
+            sizes="max(100vw, 145vh)"
+            format="webp"
+            quality={85}
+            alt={caption[l]}
+            loading={i ? "lazy" : "eager"}
+            fetchpriority={i ? "low" : "high"}
+          />
+        </picture>
+      ))}
+      <svg
+        class="steam"
+        viewBox="0 0 100 220"
+        aria-hidden="true"
+        fill="none"
+        stroke="#fff8d9"
+        stroke-linecap="round"
+      >
+        <path
+          pathLength="100"
+          stroke-width="7"
+          d="M46 215 C22 151 108 170 58 102 S34 46 64 3"
+        />
+        <path
+          pathLength="100"
+          stroke-width="14"
+          d="M51 215 C78 165 21 152 50 112 S100 76 42 6"
+        />
+        <path
+          pathLength="100"
+          stroke-width="5"
+          d="M55 215 C44 161 93 151 44 105 S21 54 51 8"
+        />
+      </svg>
+    </div>
+    <div class="intro">
+      <h1 aria-label="Likawa Farm Cafe">
+        <span class="logotype" aria-hidden="true">
+          {[..."LIKAWA"].map((letter) => (
+            <span>{letter}</span>
+          ))}
+        </span>
+        <em aria-hidden="true">Farm Cafe</em>
+      </h1>
+      <p class="hero-tagline">
+        <span>{t("Ngopi", "Coffee")}</span>
+        <span class="hairline" aria-hidden="true"></span>
+        <span>{t("Makan", "Food")}</span>
+        <span class="hairline" aria-hidden="true"></span>
+        <span>{t("Santai", "Take it slow")}</span>
+      </p>
+    </div>
+    <div class="hero-edge">
+      <a
+        class="scroll-cue"
+        href="#prologue"
+        aria-label={t("Gulir ke bawah", "Scroll down")}
+      >
+        <span class="scroll-track" aria-hidden="true">
+          <Icon />
+        </span>
+        <span class="scroll-label">{t("Gulir", "Scroll")}</span>
+      </a>
+      <div
+        class="views"
+        role="group"
+        aria-label={t("Pilih pemandangan", "Choose a view")}
+      >
+        {covers.map(({ label }, i) => (
+          <button type="button" data-view={i} aria-pressed={i === 0}>
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section
+    class="prologue"
+    id="prologue"
+    aria-label={t("Suasana Likawa", "The setting")}
+  >
+    <div class="welcome-note band-inner">
+      <h2>
+        {t("Ngopi menghadap", "Coffee with a")}{" "}
+        <em>{t("gunung.", "mountain view.")}</em>
+      </h2>
+      <div class="invitation">
+        <p>
+          {t(
+            "Kopi hangat, sepiring pisang goreng, dan waktu buat ngobrol sampai sore. Kalau kopinya sudah habis, duduk dulu juga boleh.",
+            "A warm cup of coffee, banana fritters to share, and an afternoon to catch up. Stay a little longer after the last sip.",
+          )}
+        </p>
+        <a class="line" href={path(1)}>
+          {t("Lihat menu", "View menu")} <Icon />
+        </a>
+      </div>
+    </div>
+    <figure class="outlook">
+      <Image
+        src={terrace}
+        widths={[640, 960, 1280, 1600]}
+        sizes="100vw"
+        class="terrace"
+        alt={covers[1].caption[l]}
+        format="webp"
+        quality={83}
+      />
+    </figure>
+  </section>
+  <section class="kitchen" id="discover" tabindex="-1">
+    <Image
+      src={photos[0].src}
+      alt=""
+      format="webp"
+      width={1440}
+      class="tabletop"
+    />
+    <div class="band-inner kitchen-grid">
+      <div class="tasting-list">
+        <p class="section-mark light">{t("Pilihan", "Featured")}</p>
+        <h2>
+          {t("Teman", "Coffee")} <em>{t("ngopi", "pairings")}</em>
+        </h2>
+        <div class="double-rule gold" aria-hidden="true"></div>
+        <ul>
+          {pairings.map((name) => (
+            <li>
+              <Dish {name} {l} />
+            </li>
+          ))}
+        </ul>
+        <a class="line" href={path(1)}>
+          {t("Lihat semua menu", "See the full menu")} <Icon />
+        </a>
+      </div>
+      <DishFrame first="Pisang Goreng Gula Aren" />
+    </div>
+  </section>
+
+  <section class="forest">
+    <div class="band-inner concept-grid">
+      <div class="fieldnote">
+        <p class="section-mark">{t("Cerita Kami", "Our Story")}</p>
+        <h2>
+          {t("Di balik", "Behind the")} <em>{t("seduhan", "coffee")}</em>
+        </h2>
+        <div class="double-rule" aria-hidden="true"></div>
+        <div class="twig" aria-hidden="true" set:html={twig} />
+        <p class="story-copy" data-ink-words>
+          {t(
+            "Di Sandan, 15 anak muda Likawa Farm belajar mengenali rasa kopi Bali, menyeduhnya, dan mengelola warung.",
+            "In Sandan, 15 young members of Likawa Farm took up barista training to learn how to brew coffee and run a café.",
+          )
+            .split(" ")
+            .map((word, idx, arr) => (
+              <>
+                <span class="ink-word">{word}</span>
+                {idx < arr.length - 1 ? " " : ""}
+              </>
+            ))}
+        </p>
+        <a class="pill-outline-dark" href={path(2)}>
+          {t("Baca kisah mereka", "Read their story")} <Icon />
+        </a>
+      </div>
+      <figure class="story-frame">
+        <div class="double-frame">
+          <div class="grove-wrap">
+            <Image
+              src={photos[2].src}
+              alt={photos[2].caption[l]}
+              width={1000}
+              format="webp"
+              class="grove"
+            />
+          </div>
+        </div>
+        <figcaption>
+          <span>{photos[2].caption[l]}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="gallery">
+    <div class="band-inner album">
+      <div class="gallery-head">
+        <h2>
+          <span class="split-left">{t("Dari sore", "Afternoon")}</span>
+          <em class="split-right">{t("sampai malam", "into evening")}</em>
+        </h2>
+      </div>
+      <div class="strip">
+        {album.map(({ src, caption }, i) => (
+          <button
+            data-photo={i}
+            class:list={["gallery-card", i % 2 ? "col-even" : "col-odd"]}
+            aria-label={caption[l]}
+          >
+            <span class="thumb-wrap">
+              <Image src={src} width={900} format="webp" alt="" />
+            </span>
+            <span class="caption">{caption[l]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="photo-view" aria-label={t("Galeri foto", "Photo gallery")}>
+  <button id="close" aria-label={t("Tutup", "Close")}>
+    <Icon name="close" />
+  </button>
+  <div class="lightbox-frame">
+    <img id="large" alt="" width="800" height="1000" />
+  </div>
+  <div class="controls">
+    <button data-move="-1" aria-label={prev}>
+      <Icon />
+    </button>
+    <span aria-live="polite"></span>
+    <button data-move="1" aria-label={next}>
+      <Icon />
+    </button>
+  </div>
+</dialog>

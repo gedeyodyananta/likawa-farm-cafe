@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 320" preserveAspectRatio="none" fill="none" stroke="#d5b47b" stroke-linejoin="round">
+  <defs>
+    <path id="west" d="M-12 45Q18 60 40 65L67 82 89 88 137 113 153 109 174 121 216 129Q265 169 307 172L361 209 405 216 463 244 486 245 528 267 613 283 710 321"/>
+    <path id="east" d="M1520 12 1467 57 1443 62 1410 87 1388 93 1331 139 1301 152 1271 150 1244 167 1210 175 1138 220 1120 221 1088 240 1050 246 1014 263 970 265 940 287 847 298 776 322"/>
+    <path id="far" d="M-20 154 74 131 122 99 149 90 175 68 193 64 208 52 258 90 276 96 322 137 348 141 381 168 420 181 465 205 553 246 610 258 710 304"/>
+    <g id="contours">
+      <use href="#west"/><use href="#east"/>
+      <path d="M-12 166Q64 147 91 153L141 155 228 175 260 193 298 197 400 235 504 268 575 310M1512 156 1422 177 1381 210 1290 228 1233 252 1132 275 1071 314"/>
+    </g>
+    <g id="bank">
+      <use href="#contours" opacity=".7"/>
+      <use href="#contours" y="7" opacity=".45"/>
+      <use href="#contours" y="16" opacity=".32"/>
+      <use href="#contours" y="27" opacity=".23"/>
+    </g>
+  </defs>
+  <g opacity=".42">
+    <use href="#far"/><use href="#far" y="6"/><use href="#far" y="14"/>
+    <use href="#far" transform="translate(1500 27) scale(-.93 1)"/>
+    <use href="#far" transform="translate(1500 34) scale(-.93 1)"/>
+    <path d="m208 52-9 19-23 16-15 17m50-49 15 38 23 24m-23-24-3 23m9-46 33 39 24 15m1010 19-12-18-15-4-23-36-10 22-47 47-10 3-54 40m121-112 4 24-15 30-2 21"/>
+  </g>
+  <use href="#bank"/><use href="#bank" y="45" opacity=".52"/><use href="#bank" y="97" opacity=".34"/>
+</svg>

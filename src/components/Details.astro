@@ -1,0 +1,114 @@
+---
+import Icon from "./Icon.astro";
+import Dish from "./Dish.astro";
+import { business as b, categories } from "../data/site";
+interface Props {
+  page: number;
+  l: number;
+}
+const { page, l } = Astro.props;
+const t = (id: string, en: string) => (l ? en : id);
+---
+
+{page === 1 && (
+  <div class="menubook">
+    <nav class="tabs" aria-label={t("Kategori", "Categories")}>
+      {categories.map((c) => (
+        <a href={"#" + c.id}>{c.title[l]}</a>
+      ))}
+    </nav>
+    <div class="list">
+      {categories.map((c) => (
+        <section id={c.id}>
+          <h2>{c.title[l]}</h2>
+          <ul>
+            {c.items.map((item) => (
+              <li>
+                <Dish name={item} {l} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+)}
+{page === 2 && (
+  <article>
+    <p>
+      {t(
+        "Di Dusun Sandan, Desa Bangli, Baturiti, anak muda Likawa Farm ikut mengembangkan pertanian kopi bersama Kelompok Tani Taru Lestari.",
+        "In Sandan, a hamlet in Bangli village, Baturiti, young members of Likawa Farm work with the Taru Lestari farming group to grow coffee.",
+      )}
+    </p>
+    <h2>{t("Belajar menyeduh", "Learning to brew")}</h2>
+    <p>
+      {t(
+        "Pada November 2026, Laksara meliput pelatihan barista yang diikuti 15 anak muda Likawa Farm. Mereka belajar mengenali cita rasa kopi Bali, menyeduh kopi, melayani tamu, dan mengelola warung.",
+        "In November 2026, Laksara reported on a barista course attended by 15 young people from Likawa Farm. They learned to pick out the flavours of Balinese coffees, brew a cup, serve guests and run a café.",
+      )}
+    </p>
+    <p>
+      <a
+        class="line"
+        href="https://laksara.id/2026/11/17/aqua-sumbung-gede-buka-peluang-usaha-bagi-anak-muda-sandan-kopi-lokal-dibidik-naik-kelas/"
+      >
+        {t("Baca liputan Laksara", "Read the report in Laksara")} ↗
+      </a>
+    </p>
+  </article>
+)}
+{page === 3 && (
+  <section class="visit">
+    <div class="hours">
+      <h2 class="schedule">
+        {t("Sabtu", "Saturday")} <span>{b.saturday}</span>
+      </h2>
+      <h2 class="schedule">
+        {t("Minggu", "Sunday")} <span>{b.sunday}</span>
+      </h2>
+    </div>
+    <p>
+      {t(
+        "Jadwal akhir pekan ini mengikuti bio Instagram Likawa. Cek lagi sebelum berangkat jika ada perubahan.",
+        "These weekend hours are from Likawa’s Instagram bio. Check for updates before setting out.",
+      )}
+    </p>
+    <h2>{t("Petunjuk arah", "Directions")}</h2>
+    <p>
+      {t(
+        "Untuk rute ke kafe, buka tautan Google Maps di bio Instagram Likawa.",
+        "Open the Google Maps link in Likawa’s Instagram bio for the route to the café.",
+      )}
+    </p>
+    <a class="button" href={b.instagram}>
+      <Icon name="ig" /> @likawafarmcafe ↗
+    </a>
+    <h2>{t("Sebelum berangkat", "Before you go")}</h2>
+    <details>
+      <summary>
+        {t(
+          "Bagaimana cara menanyakan reservasi?",
+          "How can I ask about reservations?",
+        )}
+      </summary>
+      <p>
+        {t(
+          "Kirim pesan ke @likawafarmcafe. Sebutkan hari, jam kedatangan, dan jumlah orang supaya tim Likawa bisa mengecek.",
+          "Message @likawafarmcafe with the date, time and size of your group so the team can check.",
+        )}
+      </p>
+    </details>
+    <details>
+      <summary>
+        {t("Bagaimana akses dan parkir?", "What about access and parking?")}
+      </summary>
+      <p>
+        {t(
+          "Kami belum punya rincian parkir dan akses kursi roda. Tanyakan ke Likawa lewat Instagram sebelum berangkat.",
+          "We don’t have details about parking or wheelchair access yet. Ask Likawa on Instagram before you travel.",
+        )}
+      </p>
+    </details>
+  </section>
+)}

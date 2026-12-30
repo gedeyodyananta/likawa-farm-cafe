@@ -1,0 +1,26 @@
+---
+import { getImage } from "astro:assets";
+import { dishes } from "../data/site";
+interface Props {
+  name: string;
+  l: number;
+}
+const { name, l } = Astro.props;
+const photo = await getImage({ src: dishes[name], width: 860, format: "webp" });
+const thumb = await getImage({
+  src: dishes[name],
+  width: 120,
+  height: 150,
+  format: "webp",
+});
+---
+
+<a
+  class="dish"
+  href={photo.src}
+  data-name={name}
+  aria-label={(l ? "View " : "Lihat ") + name}
+>
+  <img width="52" height="52" loading="lazy" src={thumb.src} alt="" />
+  <span>{name}</span>
+</a>

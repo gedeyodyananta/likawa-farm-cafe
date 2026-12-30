@@ -1,0 +1,304 @@
+---
+import { Image } from "astro:assets";
+import hills from "../assets/hills.png";
+import terrace from "../assets/terrace.png";
+import Icon from "./Icon.astro";
+import { business as b, routes, url, photos } from "../data/site";
+import "../styles/global.css";
+import "@fontsource/italianno/latin-400.css";
+import "../styles/experience.css";
+import Curtain from "./Curtain.astro";
+import DishFrame from "./DishFrame.astro";
+import Home from "./Home.astro";
+import Details from "./Details.astro";
+
+interface Props {
+  page: number;
+  lang: number;
+}
+const { page, lang: l } = Astro.props;
+const t = (a: string, c: string) => (l ? c : a);
+const path = (n: number) => url(n, l);
+const nav = routes.map((r, i) => ({ text: r.label[l], href: path(i) }));
+const title =
+  page === 404
+    ? "404"
+    : page === 0
+      ? b.name
+      : routes[page].label[l] + " · " + b.name;
+const menu = t("Lihat menu", "View menu");
+const description = t(
+  "Ngopi, makan, dan santai di Sandan. Jelajahi menu dan rencanakan kunjungan ke Likawa Farm Cafe.",
+  "A place to slow down and enjoy the moment in Sandan. Explore the menu and plan a visit to Likawa Farm Cafe.",
+);
+---
+
+<!doctype html>
+<html lang={t("id", "en")}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/mark.svg" />
+    <script is:inline>
+      try {
+        const root = document.documentElement;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (sessionStorage.likawaArrival === location.pathname)
+            root.dataset.scene = "arrive";
+          else if (
+            !location.hash &&
+            ["/", "/en/"].includes(location.pathname) &&
+            !sessionStorage.likawaSeen
+          )
+            root.dataset.scene = "first";
+          if (root.dataset.scene)
+            setTimeout(() => {
+              if (!root.dataset.started) delete root.dataset.scene;
+            }, 3500);
+        }
+        sessionStorage.removeItem("likawaArrival");
+      } catch {}
+    </script>
+    <noscript>
+      <style is:global>
+        #toggle,
+        .views,
+        .controls,
+        #replay {
+          display: none;
+        }
+        header #navigation {
+          position: static;
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          font: 14px DM;
+        }
+        header {
+          position: static;
+          flex-wrap: wrap;
+          height: auto;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body
+    class:list={{
+      home: page === 0,
+      dining: page === 1,
+      story: page === 2,
+      visiting: page === 3,
+    }}
+  >
+    <Curtain {l} />
+    <a href="#main" class="skip" tabindex="0">
+      {t("Ke konten", "Skip to content")}
+    </a>
+    <header class="site-header">
+      <div class="header-left">
+        <button
+          id="toggle"
+          aria-label={t("Navigasi", "Navigation")}
+          aria-controls="navigation"
+          aria-expanded="false"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            aria-hidden="true"
+            stroke="currentColor"
+            stroke-linecap="round"
+          >
+            <path d="M2 8H22" />
+            <path d="M2 16H22" />
+          </svg>
+          <span>{t("Jelajahi", "Explore")}</span>
+        </button>
+        <div class="languages" aria-label={t("Bahasa", "Language")}>
+          {["id", "en"].map((code, i) => (
+            <a
+              lang={code}
+              hreflang={code}
+              aria-label={i ? "English" : "Bahasa Indonesia"}
+              aria-current={l === i ? "true" : undefined}
+              href={url(page === 404 ? 0 : page, i)}
+            >
+              {code}
+            </a>
+          ))}
+        </div>
+      </div>
+      <a class="brand" href={path(0)} aria-label={b.name}>
+        <img src="/mark.svg" width="44" height="44" alt="" />
+      </a>
+      <nav id="navigation" aria-label={t("Utama", "Main")}>
+        <div class="directory">
+          {nav.map(({ text, href }, i) => (
+            <a href={href} aria-current={page === i ? "page" : undefined}>
+              {text}
+            </a>
+          ))}
+          <a class="ig" href={b.instagram}>
+            <Icon name="ig" /> @likawafarmcafe
+          </a>
+        </div>
+        <div class="posters" aria-hidden="true">
+          {[photos[0], photos[1], photos[2], { src: terrace }].map(
+            ({ src }) => (
+              <Image
+                src={src}
+                format="webp"
+                width={820}
+                loading="lazy"
+                alt=""
+              />
+            ),
+          )}
+        </div>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      {page === 0 ? (
+        <Home {l} />
+      ) : page === 404 ? (
+        <section class="paper">
+          <div class="eyebrow">404</div>
+          <h1>Halaman tidak ditemukan</h1>
+          <p lang="en">Page not found</p>
+          <a class="button" href="/">
+            Beranda / Home <Icon />
+          </a>
+        </section>
+      ) : (
+        <div class="inside">
+          <div class="top">
+            <div>
+              <div class="eyebrow">{page === 3 ? b.place : b.name}</div>
+              <h1>
+                {
+                  [
+                    null,
+                    "Menu",
+                    t(
+                      "Kopi dan anak muda Sandan",
+                      "Sandan’s young coffee growers",
+                    ),
+                    t("Jam & lokasi", "Hours & location"),
+                  ][page]
+                }
+              </h1>
+              {page === 1 && (
+                <p>
+                  {t(
+                    "Pilihan dari Instagram Likawa. Tanyakan harga dan menu hari ini lewat pesan Instagram.",
+                    "A selection from Likawa’s Instagram feed. Message the café for today’s menu and prices.",
+                  )}
+                  <a href={b.instagram}>@likawafarmcafe ↗</a>
+                </p>
+              )}
+            </div>
+          </div>
+          {page === 1 ? (
+            <DishFrame first="Hot Taro Latte" />
+          ) : (
+            <figure>
+              <Image
+                src={page === 3 ? terrace : photos[page].src}
+                widths={[480, 760, 1000, 1250]}
+                sizes={page === 2 ? "100vw" : "(max-width: 900px) 100vw, 50vw"}
+                format="webp"
+                loading="eager"
+                fetchpriority="high"
+                alt={
+                  page === 3
+                    ? t("Teras menghadap pegunungan", "Mountain-facing terrace")
+                    : photos[page].caption[l]
+                }
+              />
+            </figure>
+          )}
+          <Details {page} {l} />
+        </div>
+      )}
+    </main>
+    {(page === 0 || page === 1) && (
+      <dialog id="tasting" aria-label={t("Detail menu", "Menu item")}>
+        <button class="dismiss" aria-label={t("Tutup", "Close")}>
+          <Icon name="close" />
+        </button>
+        <div class="dialog-media">
+          <img alt="" width="720" height="900" />
+        </div>
+        <p></p>
+      </dialog>
+    )}
+    <footer class="closing">
+      <Image src={hills} alt="" class="evening" width={1440} format="webp" />
+      <img
+        class="contours"
+        src="/ridges.svg"
+        width="1500"
+        height="320"
+        alt=""
+        loading="lazy"
+      />
+      <div class="closing-panel">
+        <h2>
+          {t("Sampai jumpa", "See you")} <em>{t("di Likawa", "at Likawa")}</em>
+        </h2>
+        <div class="double-rule gold center" aria-hidden="true"></div>
+        <a class="pill-gold" href={path(page === 3 ? 1 : 3)}>
+          {page === 3 ? menu : t("Jam & petunjuk arah", "Hours & directions")}
+          <Icon />
+        </a>
+      </div>
+      <div class="farewell">
+        <div class="footer-loc">
+          <h3>{t("Kabar dari Likawa", "From Likawa")}</h3>
+          <a class="ig-handle" href={b.instagram}>
+            <Icon name="ig" /> @likawafarmcafe ↗
+          </a>
+        </div>
+        <div class="footer-mark" aria-hidden="true">
+          <img src="/mark.svg" width="84" height="84" alt="" loading="lazy" />
+        </div>
+        <div class="weekend">
+          <h3>{t("Akhir pekan di Likawa", "Weekends at Likawa")}</h3>
+          <p>
+            {t("Sabtu", "Saturday")}
+            <span>{b.saturday}</span>
+          </p>
+          <p>
+            {t("Minggu", "Sunday")}
+            <span>{b.sunday}</span>
+          </p>
+        </div>
+      </div>
+      <div class="signoff" aria-hidden="true">
+        <span>LIKAWA</span>
+      </div>
+      <div class="footnav">
+        <nav aria-label="Footer">
+          {nav.map((n) => (
+            <a href={n.href}>{n.text}</a>
+          ))}
+        </nav>
+        {page === 0 ? (
+          <button id="replay">
+            {t("Putar ulang pembuka", "Replay intro")} ↺
+          </button>
+        ) : (
+          <a href={path(0)}>Likawa Farm Cafe</a>
+        )}
+      </div>
+    </footer>
+    <script src="../interactions.ts"></script>
+    <script src="../motion.ts"></script>
+  </body>
+</html>

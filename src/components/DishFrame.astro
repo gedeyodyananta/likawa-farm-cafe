@@ -1,10 +1,13 @@
 ---
+import Icon from "./Icon.astro";
 import { Image } from "astro:assets";
 import { dishes } from "../data/site";
 interface Props {
   first: string;
+  lead?: boolean;
+  l?: number;
 }
-const { first } = Astro.props;
+const { first, l, lead = false } = Astro.props;
 ---
 
 <figure class="plate">
@@ -12,13 +15,29 @@ const { first } = Astro.props;
     <Image
       width={860}
       format="webp"
-      loading="eager"
-      decoding="sync"
+      loading={lead ? "eager" : "lazy"}
+      decoding={lead ? "sync" : "async"}
       src={dishes[first]}
       alt={first}
     />
   </div>
   <figcaption>
-    <span>{first}</span>
+    {l !== undefined && (
+      <button
+        data-dish-step="-1"
+        aria-label={l ? "Previous dish" : "Pilihan sebelumnya"}
+      >
+        <Icon />
+      </button>
+    )}
+    <span aria-live="polite">{first}</span>
+    {l !== undefined && (
+      <button
+        data-dish-step="1"
+        aria-label={l ? "Next dish" : "Pilihan berikutnya"}
+      >
+        <Icon />
+      </button>
+    )}
   </figcaption>
 </figure>

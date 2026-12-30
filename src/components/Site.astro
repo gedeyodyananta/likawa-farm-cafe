@@ -1,13 +1,16 @@
 ---
-import { Image } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import { getImage, Image } from "astro:assets";
+import taro from "../assets/taro.png";
 import hills from "../assets/hills.png";
 import terrace from "../assets/terrace.png";
+import mountain from "../../public/mark.svg?raw";
 import Icon from "./Icon.astro";
 import { business as b, routes, url, photos } from "../data/site";
 import "../styles/global.css";
-import "@fontsource/italianno/latin-400.css";
+
 import "../styles/experience.css";
-import Curtain from "./Curtain.astro";
+
 import DishFrame from "./DishFrame.astro";
 import Home from "./Home.astro";
 import Details from "./Details.astro";
@@ -20,6 +23,32 @@ const { page, lang: l } = Astro.props;
 const t = (a: string, c: string) => (l ? c : a);
 const path = (n: number) => url(n, l);
 const nav = routes.map((r, i) => ({ text: r.label[l], href: path(i) }));
+const lead = await getImage(
+  page === 0
+    ? {
+        src: terrace,
+        widths: [640, 960, 1280, 1600],
+        format: "webp",
+        quality: 84,
+      }
+    : page === 1
+      ? { src: taro, width: 860, format: "webp" }
+      : page === 404
+        ? { src: hills, width: 1440, format: "webp" }
+        : {
+            src: page === 3 ? terrace : photos[2].src,
+            widths: [480, 760, 1000, 1250],
+            format: "webp",
+          },
+);
+const leadSize =
+  page === 0
+    ? "96vw"
+    : page === 2
+      ? "100vw"
+      : page === 3
+        ? "(max-width: 900px) 100vw, 50vw"
+        : undefined;
 const title =
   page === 404
     ? "404"
@@ -36,40 +65,67 @@ const description = t(
 <!doctype html>
 <html lang={t("id", "en")}>
   <head>
+    <ClientRouter fallback="swap" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link
+      rel="preload"
+      as="image"
+      href={lead.src}
+      imagesrcset={lead.srcSet.attribute || undefined}
+      imagesizes={leadSize}
+      fetchpriority="high"
+    />
+    <script is:inline>
+      try {
+        if (
+          ["/", "/en/"].includes(location.pathname) &&
+          !sessionStorage.getItem("likawa:entry")
+        ) {
+          sessionStorage.setItem("likawa:entry", "1");
+          if (
+            !location.hash &&
+            performance.getEntriesByType("navigation")[0]?.type ===
+              "navigate" &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+            !document.hidden
+          ) {
+            document.documentElement.dataset.entry = "welcome";
+            // Let the hero through if the interaction bundle is slow or unavailable.
+            const guard = new AbortController();
+            const skip = () => {
+              delete document.documentElement.dataset.entry;
+              guard.abort();
+            };
+            for (const type of ["pointerdown", "keydown", "scroll", "pagehide"])
+              window.addEventListener(type, skip, {
+                signal: guard.signal,
+                passive: true,
+              });
+            document.addEventListener("likawa:opening", () => guard.abort(), {
+              signal: guard.signal,
+            });
+            const fallback = setTimeout(skip, 450);
+            guard.signal.addEventListener("abort", () =>
+              clearTimeout(fallback),
+            );
+          }
+        }
+      } catch {}
+    </script>
     <title>{title}</title>
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <link rel="icon" href="/mark.svg" />
-    <script is:inline>
-      try {
-        const root = document.documentElement;
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          if (sessionStorage.likawaArrival === location.pathname)
-            root.dataset.scene = "arrive";
-          else if (
-            !location.hash &&
-            ["/", "/en/"].includes(location.pathname) &&
-            !sessionStorage.likawaSeen
-          )
-            root.dataset.scene = "first";
-          if (root.dataset.scene)
-            setTimeout(() => {
-              if (!root.dataset.started) delete root.dataset.scene;
-            }, 3500);
-        }
-        sessionStorage.removeItem("likawaArrival");
-      } catch {}
-    </script>
     <noscript>
       <style is:global>
         #toggle,
         .views,
         .controls,
-        #replay {
+        [data-dish-step] {
           display: none;
         }
         header #navigation {
@@ -79,7 +135,14 @@ const description = t(
           flex-wrap: wrap;
           font: 14px DM;
         }
-        header {
+        .direct,
+        .nav-landscape {
+          display: none;
+        }
+        body {
+          padding-top: 0;
+        }
+        header.site-header {
           position: static;
           flex-wrap: wrap;
           height: auto;
@@ -95,7 +158,6 @@ const description = t(
       visiting: page === 3,
     }}
   >
-    <Curtain {l} />
     <a href="#main" class="skip" tabindex="0">
       {t("Ke konten", "Skip to content")}
     </a>
@@ -115,8 +177,9 @@ const description = t(
             stroke="currentColor"
             stroke-linecap="round"
           >
-            <path d="M2 8H22" />
-            <path d="M2 16H22" />
+            <path d="M1 6H23" />
+            <path d="M7 12H23" />
+            <path d="M1 18H23" />
           </svg>
           <span>{t("Jelajahi", "Explore")}</span>
         </button>
@@ -130,47 +193,71 @@ const description = t(
               href={url(page === 404 ? 0 : page, i)}
             >
               {code}
+              {l === i && <span aria-hidden="true" class="language-mark" />}
             </a>
           ))}
         </div>
       </div>
       <a class="brand" href={path(0)} aria-label={b.name}>
-        <img src="/mark.svg" width="44" height="44" alt="" />
+        <img src="/mark.svg" width="44" height="44" alt="" /> Likawa{" "}
+        <i>Farm Cafe</i>
       </a>
+      <div
+        class="direct"
+        role="navigation"
+        aria-label={t("Navigasi utama", "Main navigation")}
+      >
+        {nav.slice(1).map((n, i) => (
+          <a aria-current={page === i + 1 ? "page" : undefined} href={n.href}>
+            {n.text}
+          </a>
+        ))}
+      </div>
       <nav id="navigation" aria-label={t("Utama", "Main")}>
         <div class="directory">
           {nav.map(({ text, href }, i) => (
             <a href={href} aria-current={page === i ? "page" : undefined}>
+              <i aria-hidden="true">{["I", "II", "III", "IV"][i]}</i>
               {text}
             </a>
           ))}
           <a class="ig" href={b.instagram}>
-            <Icon name="ig" /> @likawafarmcafe
+            <Icon name="ig" /> Instagram
           </a>
         </div>
-        <div class="posters" aria-hidden="true">
-          {[photos[0], photos[1], photos[2], { src: terrace }].map(
-            ({ src }) => (
-              <Image
-                src={src}
-                format="webp"
-                width={820}
-                loading="lazy"
-                alt=""
-              />
-            ),
-          )}
+        <div class="nav-landscape" aria-hidden="true">
+          <img src="/ridges.svg" width="1500" height="320" alt="" />
+          <i>{b.place}</i>
         </div>
       </nav>
     </header>
+
+    {page === 0 && (
+      <div class="flyleaf" aria-hidden="true">
+        <div class="leaf-edge"></div>
+        <div class="leaf-paper"></div>
+        <div class="bookplate">
+          <div class="book-mark" set:html={mountain} />
+          <span>
+            Likawa <i>Farm Cafe</i>
+          </span>
+        </div>
+      </div>
+    )}
     <main id="main" tabindex="-1">
       {page === 0 ? (
         <Home {l} />
       ) : page === 404 ? (
         <section class="paper">
-          <div class="eyebrow">404</div>
-          <h1>Halaman tidak ditemukan</h1>
-          <p lang="en">Page not found</p>
+          <Image
+            src={hills}
+            alt=""
+            format="webp"
+            width={1440}
+            loading="eager"
+          />
+          <h1>404 — Tersesat di kebun?</h1>
+          <p lang="en">Lost in the coffee grove? Page not found.</p>
           <a class="button" href="/">
             Beranda / Home <Icon />
           </a>
@@ -179,12 +266,11 @@ const description = t(
         <div class="inside">
           <div class="top">
             <div>
-              <div class="eyebrow">{page === 3 ? b.place : b.name}</div>
               <h1>
                 {
                   [
                     null,
-                    "Menu",
+                    t("Menu Likawa", "Likawa menu"),
                     t(
                       "Kopi dan anak muda Sandan",
                       "Sandan’s young coffee growers",
@@ -193,19 +279,11 @@ const description = t(
                   ][page]
                 }
               </h1>
-              {page === 1 && (
-                <p>
-                  {t(
-                    "Pilihan dari Instagram Likawa. Tanyakan harga dan menu hari ini lewat pesan Instagram.",
-                    "A selection from Likawa’s Instagram feed. Message the café for today’s menu and prices.",
-                  )}
-                  <a href={b.instagram}>@likawafarmcafe ↗</a>
-                </p>
-              )}
+              {page === 3 && <p>{b.place}</p>}
             </div>
           </div>
           {page === 1 ? (
-            <DishFrame first="Hot Taro Latte" />
+            <DishFrame lead first="Hot Taro Latte" {l} />
           ) : (
             <figure>
               <Image
@@ -214,6 +292,7 @@ const description = t(
                 sizes={page === 2 ? "100vw" : "(max-width: 900px) 100vw, 50vw"}
                 format="webp"
                 loading="eager"
+                decoding="sync"
                 fetchpriority="high"
                 alt={
                   page === 3
@@ -228,77 +307,112 @@ const description = t(
       )}
     </main>
     {(page === 0 || page === 1) && (
-      <dialog id="tasting" aria-label={t("Detail menu", "Menu item")}>
-        <button class="dismiss" aria-label={t("Tutup", "Close")}>
+      <dialog
+        id="tasting"
+        aria-labelledby="dish-title"
+        aria-describedby="dish-description dish-amount"
+      >
+        <button class="dismiss" tabindex="0" aria-label={t("Tutup", "Close")}>
           <Icon name="close" />
         </button>
-        <div class="dialog-media">
-          <img alt="" width="720" height="900" />
+        <div class="dish-panel">
+          <div class="dialog-media">
+            <img alt="" width="720" height="900" />
+          </div>
+          <div class="dish-copy">
+            <h2 id="dish-title"></h2>
+            <div id="dish-amount"></div>
+            <p id="dish-description"></p>
+            <a class="line" href={b.instagram} tabindex="0">
+              <Icon name="ig" />
+              {t("Tanyakan ketersediaan menu", "Ask about menu availability")}
+            </a>
+          </div>
         </div>
-        <p></p>
       </dialog>
     )}
-    <footer class="closing">
-      <Image src={hills} alt="" class="evening" width={1440} format="webp" />
-      <img
-        class="contours"
-        src="/ridges.svg"
-        width="1500"
-        height="320"
-        alt=""
-        loading="lazy"
-      />
-      <div class="closing-panel">
-        <h2>
-          {t("Sampai jumpa", "See you")} <em>{t("di Likawa", "at Likawa")}</em>
-        </h2>
-        <div class="double-rule gold center" aria-hidden="true"></div>
-        <a class="pill-gold" href={path(page === 3 ? 1 : 3)}>
-          {page === 3 ? menu : t("Jam & petunjuk arah", "Hours & directions")}
-          <Icon />
-        </a>
-      </div>
-      <div class="farewell">
-        <div class="footer-loc">
-          <h3>{t("Kabar dari Likawa", "From Likawa")}</h3>
-          <a class="ig-handle" href={b.instagram}>
-            <Icon name="ig" /> @likawafarmcafe ↗
+
+    {page === 0 && (
+      <section class="dusk">
+        <Image
+          src={photos[3].src}
+          alt={photos[3].caption[l]}
+          widths={[600, 960, 1280]}
+          sizes="(max-width:760px) 100vw, 58vw"
+          format="webp"
+        />
+        <div>
+          <h2>{t("Sabtu menjelang malam", "Saturday at dusk")}</h2>
+          <p>
+            {t(
+              "Garis bukit mulai samar. Di meja, masih ada waktu untuk satu cerita lagi.",
+              "The hills fade into the evening. At the table, there’s still time for one more story.",
+            )}
+          </p>
+          <a class="line" href={path(3)}>
+            {t("Rencanakan kunjungan", "Plan a visit")}
           </a>
         </div>
-        <div class="footer-mark" aria-hidden="true">
-          <img src="/mark.svg" width="84" height="84" alt="" loading="lazy" />
+      </section>
+    )}
+    <footer class="closing">
+      {page !== 404 && page !== 0 && (
+        <div class="closing-panel">
+          <a href={path(page === 3 ? 1 : 3)}>
+            {page === 3
+              ? menu
+              : t("Akhir pekan di Sandan", "A weekend in Sandan")}{" "}
+            <Icon />
+          </a>
         </div>
-        <div class="weekend">
-          <h3>{t("Akhir pekan di Likawa", "Weekends at Likawa")}</h3>
-          <p>
-            {t("Sabtu", "Saturday")}
-            <span>{b.saturday}</span>
-          </p>
-          <p>
-            {t("Minggu", "Sunday")}
-            <span>{b.sunday}</span>
-          </p>
+      )}
+
+      <div class="farewell">
+        <div class="signature">
+          <a href={path(0)} aria-label={b.name}>
+            Likawa <i>Farm Cafe</i>
+          </a>
+          <p>{b.place}</p>
         </div>
-      </div>
-      <div class="signoff" aria-hidden="true">
-        <span>LIKAWA</span>
-      </div>
-      <div class="footnav">
-        <nav aria-label="Footer">
-          {nav.map((n) => (
-            <a href={n.href}>{n.text}</a>
+        <div class="ledger">
+          <h2>{t("Jam akhir pekan", "Weekend hours")}</h2>
+          <dl>
+            <div>
+              <dt>{t("Sabtu", "Saturday")}</dt>
+              <dd>{b.saturday}</dd>
+            </div>
+            <div>
+              <dt>{t("Minggu", "Sunday")}</dt>
+              <dd>{b.sunday}</dd>
+            </div>
+          </dl>
+          <div class="contacts">
+            <a href={b.maps}>
+              <Icon name="pin" />
+              Google Maps
+            </a>
+            <a href={b.instagram}>
+              <Icon name="ig" />
+              likawafarmcafe
+            </a>
+          </div>
+        </div>
+        <nav aria-label={t("Navigasi bawah", "Footer navigation")}>
+          {nav.map((n, i) => (
+            <a href={n.href} aria-current={page === i ? "page" : undefined}>
+              {n.text}
+            </a>
           ))}
+          <a
+            class="to-top"
+            href="#main"
+            aria-label={t("Kembali ke atas", "Back to top")}
+          >
+            <Icon />
+          </a>
         </nav>
-        {page === 0 ? (
-          <button id="replay">
-            {t("Putar ulang pembuka", "Replay intro")} ↺
-          </button>
-        ) : (
-          <a href={path(0)}>Likawa Farm Cafe</a>
-        )}
       </div>
     </footer>
     <script src="../interactions.ts"></script>
-    <script src="../motion.ts"></script>
   </body>
 </html>

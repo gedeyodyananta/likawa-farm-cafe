@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "lint": "prettier --plugin prettier-plugin-astro --check src tests astro.config.mjs",
-    "test:motion": "node tests/motion.mjs"
+    "test:motion": "node tests/motion.mjs",
+    "test:inside": "node tests/inside-motion.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",

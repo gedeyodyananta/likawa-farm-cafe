@@ -772,18 +772,31 @@ dialog img {
 }
 #dish-description {
   color: var(--ink);
-  margin: 22px 0;
+  margin: 22px 0 18px;
   line-height: 1.6;
 }
-.dish-copy .line {
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
+.dish-ig {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
   color: var(--pine);
-  text-underline-offset: 5px;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+  transition:
+    text-decoration-color 0.28s,
+    text-underline-offset 0.28s;
 }
-.dish-copy svg {
+.dish-ig:hover {
+  text-decoration-color: currentColor;
+}
+.dish-ig svg {
   flex: none;
   width: 19px;
+  height: 19px;
 }
 @media (max-width: 760px), (max-height: 540px) {
   #tasting {
@@ -813,11 +826,7 @@ dialog img {
     margin-top: 10px;
   }
   #dish-description {
-    margin: 16px 0 19px;
-  }
-  .dish-copy .line {
-    padding-top: 12px;
-    font-size: 15px;
+    margin: 16px 0 12px;
   }
 }
 

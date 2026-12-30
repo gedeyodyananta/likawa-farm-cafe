@@ -18,6 +18,7 @@ for (const engine of [webkit, chromium]) {
       const dialog = p.locator("#tasting");
       const close = dialog.locator(".dismiss");
       const link = dialog.locator("a");
+      const menuNoteLink = p.locator(".menu-note a");
       const act = async (el) => (mobile ? el.tap() : el.click());
       async function inspect(dish, keyboard = false, reduced = false) {
         await dish.evaluate((el) =>
@@ -50,6 +51,8 @@ for (const engine of [webkit, chromium]) {
           await link.getAttribute("href"),
           "https://www.instagram.com/likawafarmcafe/",
         );
+        assert.equal(await link.locator("svg").count(), 1);
+        assert.equal((await link.textContent()).trim(), "likawafarmcafe");
         assert(await close.evaluate((el) => document.activeElement === el));
         const r = await dialog.boundingBox();
         assert(
@@ -92,7 +95,11 @@ for (const engine of [webkit, chromium]) {
           base === "/"
             ? "Tanyakan ketersediaan menu"
             : "Ask about menu availability";
-        assert.equal((await link.textContent()).trim(), expected);
+        assert.equal(
+          await menuNoteLink.getAttribute("href"),
+          "https://www.instagram.com/likawafarmcafe/",
+        );
+        assert.equal((await menuNoteLink.textContent()).trim(), expected);
         const dishes = p.locator(".list .dish");
         assert.equal(await dishes.count(), 7);
         await inspect(dishes.first(), true);

@@ -1,0 +1,24 @@
+---
+import { Image } from "astro:assets";
+import { dishes } from "../data/site";
+interface Props {
+  first: string;
+}
+const { first } = Astro.props;
+---
+
+<figure class="plate">
+  <div class="crop">
+    <Image
+      width={860}
+      format="webp"
+      loading="eager"
+      decoding="sync"
+      src={dishes[first]}
+      alt={first}
+    />
+  </div>
+  <figcaption>
+    <span>{first}</span>
+  </figcaption>
+</figure>

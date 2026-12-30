@@ -1,0 +1,14 @@
+---
+import { routes } from "../data/site";
+import Site from "../components/Site.astro";
+export function getStaticPaths() {
+  return routes.flatMap((route, page) =>
+    route.path.map((path, lang) => ({
+      params: { path: path || undefined },
+      props: { page, lang },
+    })),
+  );
+}
+---
+
+<Site {...Astro.props} />

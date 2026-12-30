@@ -1,0 +1,60 @@
+---
+import mark from "../../public/mark.svg?raw";
+interface Props {
+  l: number;
+}
+const { l } = Astro.props;
+const bars = Array.from({ length: 64 }, (_, i) => {
+  const t = i / 63;
+  const h = Math.max(
+    10,
+    Math.min(
+      56,
+      Math.round(
+        26 + Math.sin(t * Math.PI * 3.2) * 14 + Math.cos(t * Math.PI * 7.5) * 8,
+      ),
+    ),
+  );
+  return { x: i * 10 + 2, y: 60 - h, h, w: i % 6 === 0 ? 4.5 : 2.6 };
+});
+---
+
+<div class="curtain" hidden>
+  <div class="veil">
+    <svg
+      class="peaks"
+      viewBox="0 0 1000 260"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 136 63 147 119 114 167 131 241 88 289 118 337 82 364 88 463 19 499 51 527 41 607 94 631 87 748 139 822 76 893 109 922 100 1000 142V261H0Z"
+        fill="#ad854a"
+      />
+      <path
+        d="M0 174 77 163 160 100 193 121 229 109 310 171 356 144 398 149 503 93 560 104 636 45 666 60 713 48 817 137 874 116 1000 150V261H0Z"
+        fill="#43513a"
+      />
+      <path
+        d="M0 162 60 183 119 153 179 178 282 88 368 162 403 133 461 146 534 97 570 109 621 75 719 159 782 140 865 187 943 151 1000 173V261H0Z"
+        fill="#101911"
+      />
+    </svg>
+    <svg
+      class="curtain-bars"
+      viewBox="0 0 640 60"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {bars.map((b) => (
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="currentColor" />
+      ))}
+    </svg>
+  </div>
+  <div class="seal" aria-hidden="true">
+    <div class="crest" set:html={mark} />
+    <strong>LIKAWA</strong>
+    <span>FARM CAFE</span>
+  </div>
+  <button id="skip-intro">{l ? "Skip intro" : "Lewati pembuka"} ↗</button>
+</div>

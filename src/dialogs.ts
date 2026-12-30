@@ -19,9 +19,16 @@ export function mountDialogs(signal: AbortSignal) {
     let active: gsap.core.Timeline | undefined;
     let original: string;
     let offset: number;
+    let pressTimer = 0;
+    function clearPress() {
+      clearTimeout(pressTimer);
+      pressTimer = 0;
+      opener?.classList.remove("pressing");
+    }
     function finish() {
       active?.kill();
       active = undefined;
+      clearPress();
       gsap.killTweensOf(image);
       gsap.set([frame, image, ...controls], {
         clearProps: "transform,clipPath,opacity",
@@ -110,6 +117,11 @@ export function mountDialogs(signal: AbortSignal) {
       if (panel) panel.scrollTop = 0;
       sheet = !!panel && getComputedStyle(panel).display === "block";
       if (reduce.matches) return;
+      if (panel && trigger instanceof HTMLAnchorElement) {
+        trigger.classList.add("pressing");
+        clearTimeout(pressTimer);
+        pressTimer = window.setTimeout(clearPress, 120);
+      }
       if (sheet) {
         active = gsap
           .timeline()
@@ -170,7 +182,10 @@ export function mountDialogs(signal: AbortSignal) {
       },
       { signal },
     );
-    signal.addEventListener("abort", () => active?.kill());
+    signal.addEventListener("abort", () => {
+      clearPress();
+      active?.kill();
+    });
     return { image, open };
   }
 

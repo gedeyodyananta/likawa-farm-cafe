@@ -1,33 +1,40 @@
 # Likawa Farm Cafe
 
-Prototipe privat situs kafe dalam bahasa Indonesia dan Inggris. Beranda memperlihatkan suasana ngopi menghadap pegunungan. Pengunjung bisa berganti pemandangan, melihat menu, membaca cerita kopi, dan mencari informasi kunjungan.
+A bilingual website prototype for a highland cafe in Bali. The site introduces the cafe atmosphere through landscape photography, a menu with dish details, a coffee story, and practical visit information.
 
-## Status
+## Project status
 
-Materi ini masih untuk peninjauan keluarga. Foto merupakan ilustrasi, logo masih sementara, dan informasi usaha perlu dikonfirmasi sebelum publikasi. Rincian ada di [catatan konten](docs/CONTENT.md).
+This is a private review prototype, not an official published cafe website. The source repository is public, but the site itself is intended for local preview until family approval. Illustrative photography, provisional branding, and business information must be confirmed before publication. See [content notes](docs/CONTENT.md).
 
-## Menjalankan situs
+## Features
 
-Gunakan Node.js 24 dan npm dari direktori utama proyek.
+- Indonesian and English pages.
+- Interactive landscape views and menu details.
+- Cafe story, visit information, and frequently asked questions.
+- Responsive layouts and reduced-motion support.
+
+## Technology
+
+- Astro (static output), TypeScript, CSS, and GSAP.
+- Playwright for browser checks.
+- No external service account is needed to run the prototype.
+
+## Getting started
+
+Use Node.js 24 and npm.
 
 ```sh
+git clone https://github.com/gedeyodyananta/likawa-farm-cafe.git
+cd likawa-farm-cafe
 npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-Buka [beranda Indonesia](http://127.0.0.1:4321/) atau [beranda Inggris](http://127.0.0.1:4321/en/). Konfigurasi proyek menggunakan Astro statis, TypeScript, CSS dan GSAP. Tidak diperlukan akun layanan eksternal untuk menjalankan situs.
+Open the [Indonesian homepage](http://127.0.0.1:4321/) or the [English homepage](http://127.0.0.1:4321/en/).
 
-## Isi dan desain
+## Testing
 
-- [Keputusan desain dan arsitektur](docs/PROJECT.md)
-- [Sumber konten dan daftar konfirmasi](docs/CONTENT.md)
-- [Status verifikasi dan catatan revisi](docs/STATUS.md)
-
-Repo ini tidak menayangkan situs. Pertahankan akses privat dan gunakan pratinjau lokal sampai publikasi disetujui.
-
-## Verifikasi
-
-Setelah `npm ci`, pasang browser Playwright sekali. Hentikan server pengembangan di port 4321 sebelum menjalankan pratinjau hasil build.
+Install Playwright browsers once. Stop the development server on port 4321 before starting the production preview.
 
 ```sh
 npx playwright install chromium firefox webkit
@@ -37,13 +44,27 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4321
 ```
 
-Biarkan pratinjau berjalan. Di terminal kedua, jalankan pemeriksaan berikut dari direktori proyek.
+Keep the preview running. In a second terminal, run the following commands from the project directory.
 
-| Perintah | Cakupan |
+| Command | Coverage |
 | --- | --- |
-| `npm test` | Rute ID dan EN, halaman 404, ukuran layar, aksesibilitas, dan preferensi pengurangan gerak |
-| `npm run test:motion` | Pembuka, navigasi setelah menggulir, rotasi layar, dialog, dan pemulihan fokus |
-| `npm run test:inside` | Cerita, Kunjungi, pertanyaan umum, riwayat browser, dan usapan untuk berganti pemandangan |
-| `node tests/journey.mjs` | Rekaman alur kunjungan Chromium pada lebar 390 dan 1440 piksel |
+| `npm test` | ID/EN routes, 404, screen sizes, accessibility, and reduced motion |
+| `npm run test:motion` | Opening, scroll navigation, orientation changes, dialogs, and focus restoration |
+| `npm run test:inside` | Story, Visit, FAQ, browser history, and panorama swipe |
+| `node tests/journey.mjs` | Chromium visit recordings at 390 and 1440 pixels |
+| `node tests/dish-detail.mjs` | Shared dish-detail dialog |
+| `node tests/category-motion.mjs` | Category selection and motion regression |
+| `node tests/navbar.mjs` | Navbar behavior |
 
-Tangkapan layar dan rekaman tersimpan di `.qa/` dan diabaikan oleh Git. Menjalankan tes rekaman lagi mengganti berkas dengan nama yang sama.
+Screenshots and recordings are written to `.qa/` and ignored by Git. Running the recording test again replaces files with the same names.
+
+## Documentation
+
+- [Design and architecture decisions](docs/PROJECT.md)
+- [Content sources and approval checklist](docs/CONTENT.md)
+- [Verification status and revision notes](docs/STATUS.md)
+
+## Project scope
+
+Keep the site in local preview until publication and business details are approved. A public source repository does not mean the site is ready to launch.
+
